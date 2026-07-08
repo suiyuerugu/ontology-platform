@@ -52,8 +52,10 @@ ehthumbs.db
 Desktop.ini
 
 # ---- 环境配置 ----
+.env          # 排除所有 .env 文件（含敏感信息）
 .env.local
 .env.*.local
+!.env.example # 但保留 .env.example 模板文件
 *.pem
 *.key
 
