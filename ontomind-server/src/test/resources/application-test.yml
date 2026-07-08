@@ -1,0 +1,44 @@
+# 测试环境配置
+spring:
+  datasource:
+    url: jdbc:h2:mem:ontomind_test;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: false
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+# 测试环境：关闭安全认证
+security:
+  permit-all: true
+
+# JWT 配置（测试用）
+app:
+  jwt:
+    secret: b3B0bWluZC1qd3Qtc2VjcmV0LWtleS1mb3ItaG1hYy1zaGE1MTIteW91ci1zZWNyZXQta2V5LWxlbmd0aC1tdXN0LWJlLTUxMi1iaXRz
+
+# TDB2 使用内存存储
+jena:
+  tdb2:
+    storage-path: ./target/test-tdb2
+
+# Fuseki 在测试中关闭，避免端口冲突
+fuseki:
+  embedded:
+    enabled: false
+
+logging:
+  level:
+    root: WARN
+    com.ontomind: DEBUG

@@ -1,0 +1,82 @@
+# =============================================================
+# OntoMind Platform .gitignore
+# =============================================================
+
+# ---- Java ----
+*.class
+*.jar
+*.war
+*.ear
+*.log
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# ---- Jena TDB2 持久化存储 ----
+storage/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.venv/
+venv/
+env/
+
+# ---- Node.js ----
+node_modules/
+dist/
+*.local
+
+# ---- IDE ----
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.project
+.classpath
+.settings/
+*.swp
+*.swo
+*~
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ---- 环境配置 ----
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# ---- Docker ----
+docker/ssl/
+docker/data/*
+!docker/data/.gitkeep
+docker/data-dev/*
+!docker/data-dev/.gitkeep
+docker/ontomind-deploy/
+ontomind-deploy/
+*.tar
+*.tar.gz
+
+# ---- 日志 ----
+logs/
+*.log
+
+# ---- 临时文件 ----
+tmp/
+temp/
+*.tmp
+*.bak
+
+# ---- 上传文件 ----
+uploads/

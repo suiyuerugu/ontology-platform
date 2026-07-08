@@ -1,0 +1,49 @@
+# 开发环境配置
+spring:
+  # PostgreSQL 数据源
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ontomind
+    username: ontomind
+    password: ontomind_dev_2026
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      idle-timeout: 30000
+      connection-timeout: 30000
+
+  # JPA 开发配置
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Flyway 开发配置
+  flyway:
+    enabled: false  # 开发时关闭 flyway，使用 JPA 自动建表
+
+  # Redis 开发配置
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+# 开发环境：关闭安全认证，放行所有请求
+security:
+  permit-all: true
+
+# JWT 配置
+app:
+  jwt:
+    secret: b3B0bWluZC1qd3Qtc2VjcmV0LWtleS1mb3ItaG1hYy1zaGE1MTIteW91ci1zZWNyZXQta2V5LWxlbmd0aC1tdXN0LWJlLTUxMi1iaXRz
+
+# 开发环境日志
+logging:
+  level:
+    root: INFO
+    com.ontomind: INFO
+    org.hibernate.SQL: WARN
+    org.hibernate.type.descriptor.sql.BasicBinder: WARN

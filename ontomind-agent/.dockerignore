@@ -1,0 +1,65 @@
+# =============================================================
+# OntoMind Agent - Docker Ignore
+# =============================================================
+
+# ---- Version Control ----
+.git
+.gitignore
+
+# ---- IDE & Editor ----
+.idea
+.vscode
+*.iml
+*.swp
+*.swo
+
+# ---- Python Cache ----
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+*.egg
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ---- Runtime Data (EXCLUDE) ----
+storage/
+logs/
+*.log
+
+# ---- Environment & Secrets ----
+.env
+.env.*
+*.pem
+*.key
+
+# ---- Debug Files ----
+*_debug.txt
+debug*.log
+
+# ---- Test Files ----
+test/
+tests/
+*.test.*
+*.spec._
+
+# ---- Documentation ----
+*.md
+!README.md
+!docs/hermes-skill/**
+
+
+# ---- Docker Files ----
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# ---- OS Files ----
+.DS_Store
+Thumbs.db
+
+# ---- Temporary ----
+tmp/
+*.tmp
+*.bak

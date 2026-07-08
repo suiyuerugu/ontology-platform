@@ -1,0 +1,398 @@
+/* ===== 全局应用样式 ===== */
+
+/* 主题变量覆盖 */
+:root {
+  --primary-color: #1677ff;
+  --success-color: #52c41a;
+  --warning-color: #faad14;
+  --error-color: #ff4d4f;
+  --bg-layout: #f0f2f5;
+  --radius-base: 6px;
+}
+
+/* 全局重置 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+  font-size: 14px;
+  line-height: 1.5714;
+  color: rgba(0, 0, 0, 0.88);
+  background-color: var(--bg-layout);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Ant Design 组件微调 */
+.ant-card {
+  border-radius: var(--radius-base);
+}
+
+.ant-table-thead > tr > th {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.ant-btn-link {
+  padding: 0 4px;
+}
+
+.ant-modal .ant-modal-body {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+/* 代码块 */
+pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+/* 文本截断 */
+.text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 渐变背景 */
+.gradient-bg-primary {
+  background: linear-gradient(135deg, #1677ff 0%, #69b1ff 100%);
+}
+
+.gradient-bg-purple {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+/* 状态指示灯 */
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.status-dot.success { background: var(--success-color); }
+.status-dot.error { background: var(--error-color); }
+.status-dot.warning { background: var(--warning-color); }
+.status-dot.processing { background: var(--primary-color); animation: pulse 1.5s infinite; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* Dashboard 统计卡片 */
+.dashboard-stat-card {
+  transition: all 0.3s ease;
+}
+
+.dashboard-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* ========== Quick Start Guide 新设计 ========== */
+
+/* 整体卡片 */
+.quick-start-guide-card {
+  border: none;
+  overflow: hidden;
+}
+
+/* Header 头部区域 */
+.quick-start-header {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  padding: 24px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.header-flow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.flow-item {
+  font-size: 13px;
+  color: rgba(255,255,255,0.7);
+  padding: 4px 12px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.1);
+}
+
+.flow-item.highlight {
+  background: rgba(250,140,22,0.3);
+  color: #ffc069;
+}
+
+.flow-arrow {
+  color: rgba(255,255,255,0.5);
+  font-size: 12px;
+}
+
+/* Steps 步骤区域 */
+.quick-start-steps {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  padding: 24px 16px;
+  gap: 0;
+  background: #fafafa;
+}
+
+.step-wrapper {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.step-card {
+  flex: 1;
+  min-width: 0;
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  position: relative;
+  border: 1px solid #e8e8e8;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  min-height: 200px;
+}
+
+.step-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  border-color: var(--step-color);
+}
+
+.step-badge {
+  position: absolute;
+  top: -10px;
+  left: 16px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #fff;
+  padding: 3px 10px;
+  border-radius: 4px;
+}
+
+.step-icon-wrapper {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: #fff;
+  margin-bottom: 12px;
+}
+
+.step-content {
+  flex: 1;
+}
+
+.step-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f1f1f;
+  margin-bottom: 4px;
+}
+
+.step-highlight {
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.step-description {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.5;
+}
+
+.step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.step-connector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  font-size: 18px;
+  color: #d9d9d9;
+}
+
+/* Flow Diagram 底部流程图 */
+.quick-start-flow-diagram {
+  background: linear-gradient(180deg, #fff 0%, #f5f5f5 100%);
+  padding: 20px 24px 24px;
+  border-top: 1px solid #e8e8e8;
+}
+
+.flow-title {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: #595959;
+  margin-bottom: 16px;
+}
+
+.flow-title .anticon {
+  margin-right: 6px;
+  color: #722ed1;
+}
+
+.flow-diagram {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 0;
+}
+
+.flow-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  min-width: 100px;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.flow-node:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.node-icon {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+.node-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1f1f1f;
+}
+
+.node-desc {
+  font-size: 11px;
+  color: #8c8c8c;
+  margin-top: 2px;
+}
+
+/* 不同节点类型颜色 */
+.data-node .node-icon { color: #1677ff; }
+.data-node { border-color: rgba(22,119,255,0.3); }
+
+.process-node .node-icon { color: #722ed1; }
+.process-node { border-color: rgba(114,46,209,0.3); }
+
+.ontology-node .node-icon { color: #13c2c2; }
+.ontology-node { border-color: rgba(19,194,194,0.3); }
+
+.graph-node .node-icon { color: #52c41a; }
+.graph-node { border-color: rgba(82,196,26,0.3); }
+
+.value-node .node-icon { color: #fa8c16; }
+.value-node {
+  border-color: rgba(250,140,22,0.3);
+  background: linear-gradient(135deg, rgba(250,140,22,0.05) 0%, #fff 100%);
+}
+
+.flow-arrow-line {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 8px;
+}
+
+.flow-arrow-line .anticon {
+  color: #d9d9d9;
+  font-size: 16px;
+}
+
+.arrow-text {
+  font-size: 10px;
+  color: #8c8c8c;
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+/* 页面过渡动画 */
+.page-enter {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.page-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: all 0.3s ease;
+}
+
+/* 加载占位 */
+.skeleton-line {
+  height: 16px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}

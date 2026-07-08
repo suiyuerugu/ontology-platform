@@ -1,0 +1,12 @@
+[project]
+name = "ontomind-agent"
+version = "1.0.0"
+description = "OntoMind Agent Service - 智能本体构建 Agent"
+requires-python = ">=3.11"
+
+[tool.black]
+line-length = 120
+
+[tool.isort]
+profile = "black"
+line_length = 120

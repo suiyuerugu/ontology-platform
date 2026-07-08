@@ -1,0 +1,63 @@
+# =============================================================
+# OntoMind Web - Docker Ignore
+# =============================================================
+
+# ---- Version Control ----
+.git
+.gitignore
+
+# ---- IDE & Editor ----
+.idea
+.vscode
+*.iml
+*.swp
+*.swo
+
+# ---- Dependencies (will be installed fresh) ----
+node_modules/
+
+# ---- Build Output (will be rebuilt) ----
+dist/
+build/
+
+# ---- Runtime Data ----
+logs/
+*.log
+
+# ---- Environment & Secrets ----
+.env
+.env.*
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# ---- Test Files ----
+test/
+tests/
+__tests__/
+*.test.*
+*.spec.*
+coverage/
+
+# ---- Documentation ----
+*.md
+!README.md
+
+# ---- Docker Files ----
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# ---- OS Files ----
+.DS_Store
+Thumbs.db
+
+# ---- Temporary ----
+tmp/
+*.tmp
+*.bak
+
+# ---- Misc ----
+.eslintcache
+*.tsbuildinfo

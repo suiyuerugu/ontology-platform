@@ -1,0 +1,59 @@
+# =============================================================
+# OntoMind 本地开发基础设施
+# 仅启动 PostgreSQL + Redis（供本地 Java/Agent 连接）
+# Fuseki 由 Java 后端内嵌提供，无需单独容器
+# 使用: docker-compose -f docker/docker-compose.infra.yml up -d
+# =============================================================
+
+version: "3.8"
+
+services:
+  # ---- PostgreSQL 16 ----
+  postgres:
+    image: postgres:16-alpine
+    container_name: ontomind-postgres
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ontomind
+      POSTGRES_USER: ontomind
+      POSTGRES_PASSWORD: ontomind_dev_2026
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ontomind"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ontomind-net
+
+  # ---- Redis 7 ----
+  redis:
+    image: redis:7-alpine
+    container_name: ontomind-redis
+    restart: unless-stopped
+    command: redis-server --requirepass ontomind_redis_2026 --maxmemory 256mb --maxmemory-policy allkeys-lru --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "ontomind_redis_2026", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ontomind-net
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  ontomind-net:
+    driver: bridge

@@ -1,0 +1,102 @@
+# =============================================================
+# OntoMind Platform - Docker Ignore
+# Target: Linux x86_64 + Ubuntu 24.04
+# =============================================================
+
+# ---- Version Control ----
+.git
+.gitignore
+.github
+
+# ---- IDE & Editor ----
+.idea
+.vscode
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings
+*.swp
+*.swo
+*~
+.codebuddy
+.workbuddy
+.claude
+
+# ---- Build Artifacts ----
+**/target/
+**/node_modules/
+**/dist/
+**/build/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.egg-info/
+**/*.egg
+**/*.class
+
+# ---- Runtime Data (EXCLUDE from image) ----
+**/storage/
+**/uploads/
+**/logs/
+**/*.log
+*.log
+spring.log*
+server.log
+agent.log
+frontend.log
+
+# ---- Environment & Secrets (EXCLUDE from image) ----
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+docker/.env
+
+# ---- Database & Persistence (EXCLUDE from image) ----
+**/*.db
+**/*.sqlite
+**/tdb2/
+
+# ---- Documentation ----
+*.md
+!README.md
+docs/
+!docs/hermes-skill/
+!docs/hermes-skill/ontomind-kb/
+!docs/hermes-skill/ontomind-kb/**
+
+# ---- Docker Files (prevent recursive builds) ----
+**/Dockerfile*
+**/docker-compose*
+**/.dockerignore
+
+# ---- Test Files ----
+**/test/
+**/tests/
+**/__tests__/
+**/*.test.*
+**/*.spec.*
+**/coverage/
+
+# ---- OS-Specific Files ----
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# ---- Temporary Files ----
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+*~
+
+# ---- Debug Files ----
+**/*_debug.txt
+**/debug*.log
+
+# ---- Misc ----
+LICENSE

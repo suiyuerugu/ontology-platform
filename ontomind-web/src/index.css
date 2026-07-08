@@ -1,0 +1,120 @@
+/* ===== 基础样式 ===== */
+
+/* Markdown 渲染样式（聊天消息等场景） */
+.markdown-body {
+  word-wrap: break-word;
+}
+.markdown-body p {
+  margin: 0 0 8px;
+}
+.markdown-body p:last-child {
+  margin-bottom: 0;
+}
+.markdown-body table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid #e8e8e8;
+  padding: 6px 10px;
+  text-align: left;
+}
+.markdown-body th {
+  background: #fafafa;
+  font-weight: 600;
+}
+.markdown-body tr:nth-child(even) {
+  background: #fafafa;
+}
+.markdown-body ul,
+.markdown-body ol {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+.markdown-body li {
+  margin: 2px 0;
+}
+.markdown-body strong {
+  font-weight: 600;
+}
+.markdown-body em {
+  font-style: italic;
+}
+.markdown-body code {
+  background: #f5f5f5;
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-size: 13px;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+}
+.markdown-body pre {
+  background: #f5f5f5;
+  padding: 10px;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+.markdown-body pre code {
+  background: none;
+  padding: 0;
+}
+.markdown-body blockquote {
+  border-left: 3px solid #d9d9d9;
+  padding: 4px 12px;
+  margin: 8px 0;
+  color: rgba(0, 0, 0, 0.45);
+}
+.markdown-body hr {
+  border: none;
+  border-top: 1px solid #e8e8e8;
+  margin: 12px 0;
+}
+.markdown-body h1, .markdown-body h2, .markdown-body h3,
+.markdown-body h4, .markdown-body h5, .markdown-body h6 {
+  margin: 12px 0 6px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.markdown-body h1 { font-size: 1.4em; }
+.markdown-body h2 { font-size: 1.2em; }
+.markdown-body h3 { font-size: 1.1em; }
+
+/* Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* 基础元素 */
+a {
+  color: var(--primary-color, #1677ff);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+a:hover {
+  color: #4096ff;
+}
+
+img {
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+/* 表单 */
+input, textarea, select {
+  font-family: inherit;
+}
+
+/* 辅助类 */
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.text-secondary { color: rgba(0, 0, 0, 0.45); }
+.mt-8 { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.mb-8 { margin-bottom: 8px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-24 { margin-bottom: 24px; }

@@ -1,0 +1,333 @@
+# =============================================================
+# OntoMind 生产环境 Docker Compose
+# 当前启用服务：Nginx + Java后端 + Python Agent + PostgreSQL + Redis + Fuseki
+# 按需启用（功能尚未实现）：HugeGraph（图数据库）、Milvus（向量数据库）、RocketMQ（消息队列）
+# 使用: docker compose -f docker/docker-compose.yml up -d
+# =============================================================
+
+services:
+  # ---- Nginx (前端 + 反向代理) ----
+  nginx:
+    build:
+      context: ../ontomind-web
+      dockerfile: Dockerfile
+    image: ontomind/frontend:latest
+    container_name: ontomind-nginx
+    restart: always
+    ports:
+      - "17386:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      ontomind-server:
+        condition: service_healthy
+      ontomind-agent:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - ontomind-net
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 64M
+
+  # ---- Java 后端 ----
+  ontomind-server:
+    build:
+      context: ../ontomind-server
+      dockerfile: Dockerfile
+    image: ontomind/server:latest
+    container_name: ontomind-server
+    restart: always
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ontomind
+      SPRING_DATASOURCE_USERNAME: ontomind
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-ontomind_prod_2026}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:-ontomind_redis_2026}
+      # HUGEGRAPH_HOST: hugegraph  # 暂未启用
+      # HUGEGRAPH_PORT: 8080
+      # Jena TDB2 三元组存储
+      JENA_TDB2_STORAGE_PATH: /app/tdb2
+      # 文件存储路径
+      FILE_STORAGE_LOCAL_BASE_DIR: /app/storage
+      # Redis 数据路径（用于备份恢复）
+      REDIS_DATA_PATH: /app/redis-data
+      # MILVUS_HOST: milvus        # 按需启用（功能尚未实现）
+      # MILVUS_PORT: 19530
+      # ROCKETMQ_NAMESRV_ADDR: rocketmq-namesrv:9876  # 按需启用（功能尚未实现）
+      JWT_SECRET: ${JWT_SECRET:-change_me_in_production_please}
+      AGENT_SERVICE_URL: http://ontomind-agent:8000
+      JAVA_OPTS: "-Xms512m -Xmx2048m -XX:+UseG1GC"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ontomind_tdb2:/app/tdb2:rw
+      - ontomind_storage:/app/storage:rw
+      - ontomind_logs:/app/logs:rw
+      - ontomind_redis:/app/redis-data:rw
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    networks:
+      - ontomind-net
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 512M
+
+  # ---- Python Agent 服务 ----
+  ontomind-agent:
+    build:
+      context: ..
+      dockerfile: ontomind-agent/Dockerfile
+      args:
+        INSTALL_HERMES: "true"
+        HERMES_API_KEY: ${HERMES_API_KEY:-}
+        HERMES_API_BASE: ${HERMES_API_BASE:-https://api.openai.com/v1}
+        HERMES_MODEL: ${HERMES_MODEL:-gpt-4o-mini}
+    image: ontomind/agent:latest
+    container_name: ontomind-agent
+    restart: always
+    environment:
+      DATABASE_URL: postgresql://ontomind:${DB_PASSWORD:-ontomind_prod_2026}@postgres:5432/ontomind
+      REDIS_URL: redis://:${REDIS_PASSWORD:-ontomind_redis_2026}@redis:6379/0
+      SERVER_API_URL: http://ontomind-server:8080/api/v1
+      ONTOMIND_MCP_URL: http://ontomind-server:8080/mcp
+      JWT_SECRET: ${JWT_SECRET:-change_me_in_production_please}
+      ENVIRONMENT: production
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:17386}
+      LOG_LEVEL: INFO
+      # Hermes API 配置（运行时覆盖 Dockerfile 中的默认值）
+      HERMES_API_KEY: ${HERMES_API_KEY:-}
+      HERMES_API_BASE: ${HERMES_API_BASE:-https://api.openai.com/v1}
+      HERMES_MODEL: ${HERMES_MODEL:-gpt-4o-mini}
+    ports:
+      - "8001:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ontomind-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - ontomind-net
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 256M
+
+  # ---- PostgreSQL 16 ----
+  postgres:
+    image: postgres:16-alpine
+    container_name: ontomind-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: ontomind
+      POSTGRES_USER: ontomind
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-ontomind_prod_2026}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - ontomind_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ontomind -d ontomind"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - ontomind-net
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 256M
+
+  # ---- Redis 7 ----
+  redis:
+    image: redis:7-alpine
+    container_name: ontomind-redis
+    restart: always
+    command: >
+      redis-server
+      --requirepass ${REDIS_PASSWORD:-ontomind_redis_2026}
+      --maxmemory 512mb
+      --maxmemory-policy allkeys-lru
+      --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - ontomind_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-ontomind_redis_2026}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ontomind-net
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 128M
+
+  # ---- HugeGraph (图数据库，按需启用) ----
+  # 当前使用 Jena TDB2 + Pellet 进行语义推理，HugeGraph 预留用于未来图遍历/图算法场景
+  # hugegraph:
+  #   image: hugegraph/hugegraph:1.5.0
+  #   container_name: ontomind-hugegraph
+  #   restart: always
+  #   environment:
+  #     HUGEGRAPH_BACKEND: rocksdb
+  #   ports:
+  #     - "8081:8080"
+  #   volumes:
+  #     - hugegraph_data:/var/lib/hugegraph
+  #   networks:
+  #     - ontomind-net
+
+  # ---- Apache Jena Fuseki (已改为嵌入式模式，无需独立容器) ----
+  # fuseki:
+  #   image: stain/jena-fuseki:5.2.0
+  #   container_name: ontomind-fuseki
+  #   restart: always
+  #   environment:
+  #     ADMIN_PASSWORD: ${FUSEKI_PASSWORD:-ontomind_fuseki_2026}
+  #     FUSEKI_DATASETS: ontomind
+  #   ports:
+  #     - "3030:3030"
+  #   volumes:
+  #     - fuseki_data:/fuseki/databases
+  #   networks:
+  #     - ontomind-net
+  #   deploy:
+  #     resources:
+  #       limits:
+  #         memory: 1G
+  #       reservations:
+  #         memory: 256M
+
+  # ---- Milvus (向量数据库，按需启用 - 功能尚未实现) ----
+  # etcd:
+  #   image: quay.io/coreos/etcd:v3.5.16
+  #   container_name: ontomind-milvus-etcd
+  #   environment:
+  #     ETCD_AUTO_COMPACTION_MODE: revision
+  #     ETCD_AUTO_COMPACTION_RETENTION: "1000"
+  #     ETCD_QUOTA_BACKEND_BYTES: "4294967296"
+  #   volumes:
+  #     - milvus_etcd:/etcd
+  #   command: etcd -advertise-client-urls=http://127.0.0.1:2379 -listen-client-urls http://0.0.0.0:2379 --data-dir /etcd
+  #   networks:
+  #     - ontomind-net
+  #
+  # minio:
+  #   image: minio/minio:RELEASE.2024-09-13T20-26-02Z
+  #   container_name: ontomind-milvus-minio
+  #   environment:
+  #     MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
+  #     MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadmin}
+  #   volumes:
+  #     - milvus_minio:/minio_data
+  #   command: minio server /minio_data --console-address ":9001"
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+  #     interval: 30s
+  #     timeout: 20s
+  #     retries: 3
+  #   networks:
+  #     - ontomind-net
+  #
+  # milvus:
+  #   image: milvusdb/milvus:v2.4.8
+  #   container_name: ontomind-milvus
+  #   restart: always
+  #   command: ["milvus", "run", "standalone"]
+  #   environment:
+  #     ETCD_ENDPOINTS: ontomind-milvus-etcd:2379
+  #     MINIO_ADDRESS: ontomind-milvus-minio:9000
+  #   ports:
+  #     - "19530:19530"
+  #     - "9091:9091"
+  #   depends_on:
+  #     - etcd
+  #     - minio
+  #   volumes:
+  #     - milvus_data:/var/lib/milvus
+  #   networks:
+  #     - ontomind-net
+
+  # ---- RocketMQ (消息队列，按需启用 - 功能尚未实现) ----
+  # rocketmq-namesrv:
+  #   image: apache/rocketmq:5.3.0
+  #   container_name: ontomind-rocketmq-namesrv
+  #   command: sh mqnamesrv
+  #   ports:
+  #     - "9876:9876"
+  #   volumes:
+  #     - rocketmq_namesrv:/home/rocketmq/logs
+  #   networks:
+  #     - ontomind-net
+  #
+  # rocketmq-broker:
+  #   image: apache/rocketmq:5.3.0
+  #   container_name: ontomind-rocketmq-broker
+  #   command: sh mqbroker -n ontomind-rocketmq-namesrv:9876
+  #   ports:
+  #     - "10911:10911"
+  #   depends_on:
+  #     - rocketmq-namesrv
+  #   volumes:
+  #     - rocketmq_broker:/home/rocketmq/store
+  #     - rocketmq_broker_logs:/home/rocketmq/logs
+  #   networks:
+  #     - ontomind-net
+
+volumes:
+  ontomind_postgres:
+    driver: local
+  ontomind_redis:
+    driver: local
+  ontomind_tdb2:
+    driver: local
+  ontomind_storage:
+    driver: local
+  ontomind_logs:
+    driver: local
+
+networks:
+  ontomind-net:
+    driver: bridge

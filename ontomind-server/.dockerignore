@@ -1,0 +1,60 @@
+# =============================================================
+# OntoMind Server - Docker Ignore
+# =============================================================
+
+# ---- Version Control ----
+.git
+.gitignore
+
+# ---- IDE & Editor ----
+.idea
+.vscode
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings
+*.swp
+*.swo
+
+# ---- Build Artifacts ----
+target/
+*.class
+*.jar
+*.war
+
+# ---- Runtime Data (EXCLUDE) ----
+storage/
+logs/
+*.log
+
+# ---- Environment & Secrets ----
+.env
+.env.*
+*.pem
+*.key
+
+# ---- Test Files ----
+test/
+tests/
+*.test.*
+*.spec.*
+
+# ---- Documentation ----
+*.md
+!README.md
+
+# ---- Docker Files ----
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# ---- OS Files ----
+.DS_Store
+Thumbs.db
+
+# ---- Temporary ----
+tmp/
+*.tmp
+*.bak

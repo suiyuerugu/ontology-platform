@@ -1,0 +1,209 @@
+# =============================================================
+# OntoMind 开发环境 Docker Compose
+# 当前启用服务：Java后端 + PostgreSQL + Redis + Fuseki
+# 按需启用（已注释）：HugeGraph、Milvus、RocketMQ
+# 使用: docker-compose -f docker/docker-compose.dev.yml up -d
+# =============================================================
+
+version: "3.8"
+
+services:
+  # ---- PostgreSQL 16 ----
+  postgres:
+    image: postgres:16-alpine
+    container_name: ontomind-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ontomind
+      POSTGRES_USER: ontomind
+      POSTGRES_PASSWORD: ontomind_dev_2026
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./data-dev/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ontomind"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ontomind-net
+
+  # ---- Redis 7 ----
+  redis:
+    image: redis:7-alpine
+    container_name: ontomind-redis
+    restart: unless-stopped
+    command: redis-server --requirepass ontomind_redis_2026 --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./data-dev/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "ontomind_redis_2026", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ontomind-net
+
+  # ---- Java 后端 (开发环境) ----
+  ontomind-server:
+    build:
+      context: ../ontomind-server
+      dockerfile: Dockerfile
+    container_name: ontomind-server-dev
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ontomind
+      SPRING_DATASOURCE_USERNAME: ontomind
+      SPRING_DATASOURCE_PASSWORD: ontomind_dev_2026
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_PASSWORD: ontomind_redis_2026
+      FUSEKI_URL: http://fuseki:3030
+      JENA_TDB2_STORAGE_PATH: /fuseki/databases/ontomind
+      FILE_STORAGE_LOCAL_BASE_DIR: /app/storage
+      JWT_SECRET: b3B0bWluZC1qd3Qtc2VjcmV0LWtleS1mb3ItaG1hYy1zaGE1MTIteW91ci1zZWNyZXQta2V5LWxlbmd0aC1tdXN0LWJlLTUxMi1iaXRz
+      JAVA_OPTS: "-Xms512m -Xmx1024m -XX:+UseG1GC"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data-dev/tdb2:/fuseki/databases:rw
+      - ./data-dev/storage:/app/storage:rw
+      - ./data-dev/logs:/app/logs:rw
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - ontomind-net
+
+  # ---- HugeGraph (图数据库，按需启用) ----
+  # hugegraph:
+  #   image: hugegraph/hugegraph:1.5.0
+  #   container_name: ontomind-hugegraph
+  #   restart: unless-stopped
+  #   environment:
+  #     HUGEGRAPH_BACKEND: rocksdb
+  #     HUGEGRAPH_STORAGE: rocksdb
+  #   ports:
+  #     - "8081:8080"
+  #   volumes:
+  #     - hugegraph_data:/var/lib/hugegraph
+  #   networks:
+  #     - ontomind-net
+
+  # ---- Apache Jena Fuseki (语义推理，与 Java 后端共享 TDB2 存储) ----
+  fuseki:
+    image: stain/jena-fuseki:5.2.0
+    container_name: ontomind-fuseki
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD: ontomind_fuseki_2026
+      FUSEKI_DATASETS: ontomind
+    ports:
+      - "3030:3030"
+    volumes:
+      - ./data-dev/tdb2:/fuseki/databases
+    networks:
+      - ontomind-net
+
+  # ---- Milvus (向量数据库，按需启用) ----
+  # milvus-etcd:
+  #   image: quay.io/coreos/etcd:v3.5.16
+  #   container_name: ontomind-milvus-etcd
+  #   environment:
+  #     ETCD_AUTO_COMPACTION_MODE: revision
+  #     ETCD_AUTO_COMPACTION_RETENTION: "1000"
+  #     ETCD_QUOTA_BACKEND_BYTES: "4294967296"
+  #     ETCD_SNAPSHOT_COUNT: "50000"
+  #   volumes:
+  #     - milvus_etcd:/etcd
+  #   command: etcd -advertise-client-urls=http://127.0.0.1:2379 -listen-client-urls http://0.0.0.0:2379 --data-dir /etcd
+  #   networks:
+  #     - ontomind-net
+  #
+  # milvus-minio:
+  #   image: minio/minio:RELEASE.2024-09-13T20-26-02Z
+  #   container_name: ontomind-milvus-minio
+  #   environment:
+  #     MINIO_ACCESS_KEY: minioadmin
+  #     MINIO_SECRET_KEY: minioadmin
+  #   volumes:
+  #     - milvus_minio:/minio_data
+  #   command: minio server /minio_data --console-address ":9001"
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+  #     interval: 30s
+  #     timeout: 20s
+  #     retries: 3
+  #   networks:
+  #     - ontomind-net
+  #
+  # milvus:
+  #   image: milvusdb/milvus:v2.4.8
+  #   container_name: ontomind-milvus
+  #   restart: unless-stopped
+  #   command: ["milvus", "run", "standalone"]
+  #   environment:
+  #     ETCD_ENDPOINTS: ontomind-milvus-etcd:2379
+  #     MINIO_ADDRESS: ontomind-milvus-minio:9000
+  #   ports:
+  #     - "19530:19530"
+  #     - "9091:9091"
+  #   depends_on:
+  #     - milvus-etcd
+  #     - milvus-minio
+  #   volumes:
+  #     - milvus_data:/var/lib/milvus
+  #   networks:
+  #     - ontomind-net
+
+  # ---- RocketMQ (消息队列，按需启用) ----
+  # rocketmq-namesrv:
+  #   image: apache/rocketmq:5.3.0
+  #   container_name: ontomind-rocketmq-namesrv
+  #   command: sh mqnamesrv
+  #   ports:
+  #     - "9876:9876"
+  #   volumes:
+  #     - rocketmq_namesrv:/home/rocketmq/logs
+  #   networks:
+  #     - ontomind-net
+  #
+  # rocketmq-broker:
+  #   image: apache/rocketmq:5.3.0
+  #   container_name: ontomind-rocketmq-broker
+  #   command: sh mqbroker -n ontomind-rocketmq-namesrv:9876
+  #   ports:
+  #     - "10911:10911"
+  #   depends_on:
+  #     - rocketmq-namesrv
+  #   volumes:
+  #     - rocketmq_broker:/home/rocketmq/store
+  #     - rocketmq_broker_logs:/home/rocketmq/logs
+  #   networks:
+  #     - ontomind-net
+
+volumes: {}
+  # 数据持久化已改为本地目录挂载（./data-dev/），无需命名卷
+  # 目录说明：
+  #   ./data-dev/postgres  - PostgreSQL 数据库文件
+  #   ./data-dev/redis     - Redis 持久化文件
+  #   ./data-dev/tdb2      - Jena TDB2 三元组存储
+  #   ./data-dev/storage   - 上传文件存储
+  #   ./data-dev/logs      - 应用日志
+
+networks:
+  ontomind-net:
+    driver: bridge

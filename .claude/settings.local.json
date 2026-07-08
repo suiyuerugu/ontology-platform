@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/linjie/AppData/Local/hermes/skills/**)",
+      "Read(//c/Users/linjie/.local/share/hermes/**)",
+      "Bash(grep -l \"name: ontomind-kb\" ~/AppData/Local/hermes/skills/*/SKILL.md ~/AppData/Local/hermes/skills/*/*/SKILL.md)"
+    ]
+  }
+}

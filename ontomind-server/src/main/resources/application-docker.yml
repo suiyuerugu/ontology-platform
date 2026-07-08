@@ -1,0 +1,93 @@
+# =============================================================
+# OntoMind Docker 环境配置
+# 专用于 Docker Compose 部署
+# =============================================================
+
+server:
+  port: 8080
+
+spring:
+  # PostgreSQL 数据源
+  datasource:
+    url: jdbc:postgresql://${SPRING_DATASOURCE_HOST:postgres}:${SPRING_DATASOURCE_PORT:5432}/${SPRING_DATASOURCE_DB:ontomind}
+    username: ${SPRING_DATASOURCE_USERNAME:ontomind}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      idle-timeout: 30000
+      connection-timeout: 20000
+      max-lifetime: 1800000
+
+  # JPA 配置
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  # Flyway 数据库迁移
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  # Redis 配置
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:redis}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      password: ${SPRING_DATA_REDIS_PASSWORD:}
+
+# JWT 配置
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+    issuer: ontomind-platform
+
+# Agent 服务配置
+agent:
+  base-url: ${AGENT_SERVICE_URL:http://ontomind-agent:8000}
+
+# Jena TDB2 配置
+jena:
+  tdb2:
+    storage-path: ${JENA_TDB2_STORAGE_PATH:/app/tdb2}
+
+# Fuseki 配置（嵌入式模式 - Docker 环境禁用，避免 Jetty 版本冲突）
+fuseki:
+  dataset: ${FUSEKI_DATASET:ontomind}
+  embedded:
+    enabled: ${FUSEKI_EMBEDDED_ENABLED:false}
+    port: ${FUSEKI_EMBEDDED_PORT:3030}
+
+# 日志配置
+logging:
+  level:
+    root: WARN
+    com.ontomind: INFO
+  file:
+    name: /app/logs/application.log
+  logback:
+    rollingpolicy:
+      max-file-size: 100MB
+      max-history: 7
+      total-size-cap: 1GB
+
+# 安全配置
+security:
+  permit-all: false
+
+# 文件存储配置（Docker 环境）
+file:
+  storage:
+    default-strategy: local
+    local:
+      base-dir: /app/storage
+      public-url-prefix: ""
+  upload:
+    dir: /app/uploads
