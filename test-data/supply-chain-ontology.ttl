@@ -1,0 +1,1484 @@
+@prefix : <http://ontomind.org/supply-chain#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix swrl: <http://www.w3.org/2003/11/swrl#> .
+@prefix swrlb: <http://www.w3.org/2003/11/swrlb#> .
+
+# =============================================================
+# OntoMind 供应链本体模型
+# Supply Chain Ontology — TBox + ABox
+# =============================================================
+
+:SupplyChainOntology a owl:Ontology ;
+    rdfs:label "企业供应链管理本体" ;
+    rdfs:comment "面向制造与零售行业的供应链上下游管理、采购、仓储、物流、质检全链路本体模型，包含完整的 TBox 和 ABox 实例数据" ;
+    owl:versionInfo "1.0.0" .
+
+# =============================================================
+# TBox — 类定义 (Class Hierarchy)
+# =============================================================
+
+# ---- 顶层组织 ----
+:Organization a owl:Class ;
+    rdfs:label "组织" ;
+    rdfs:comment "企业、机构等组织实体的顶层抽象" .
+
+:Company a owl:Class ;
+    rdfs:label "企业公司" ;
+    rdfs:subClassOf :Organization ;
+    rdfs:comment "供应链中的各类企业实体" .
+
+:Supplier a owl:Class ;
+    rdfs:label "供应商" ;
+    rdfs:subClassOf :Company ;
+    rdfs:comment "原材料/零部件供应商，为制造商提供生产资料" .
+
+:Manufacturer a owl:Class ;
+    rdfs:label "制造商" ;
+    rdfs:subClassOf :Company ;
+    rdfs:comment "产品制造企业，将原材料加工为成品" .
+
+:Distributor a owl:Class ;
+    rdfs:label "分销商" ;
+    rdfs:subClassOf :Company ;
+    rdfs:comment "产品分销/批发企业" .
+
+:Retailer a owl:Class ;
+    rdfs:label "零售商" ;
+    rdfs:subClassOf :Company ;
+    rdfs:comment "面向终端消费者的零售企业" .
+
+:LogisticsProvider a owl:Class ;
+    rdfs:label "物流服务商" ;
+    rdfs:subClassOf :Company ;
+    rdfs:comment "提供运输、仓储等物流服务的企业" .
+
+:Customer a owl:Class ;
+    rdfs:label "客户" ;
+    rdfs:subClassOf :Organization ;
+    rdfs:comment "购买产品或服务的下游客户" .
+
+# ---- 产品体系 ----
+:Product a owl:Class ;
+    rdfs:label "产品" ;
+    rdfs:comment "供应链中流转的各类产品" .
+
+:RawMaterial a owl:Class ;
+    rdfs:label "原材料" ;
+    rdfs:subClassOf :Product ;
+    rdfs:comment "制造过程中使用的原始材料" .
+
+:Component a owl:Class ;
+    rdfs:label "零部件" ;
+    rdfs:subClassOf :Product ;
+    rdfs:comment "产品组装所需的中间件/半成品" .
+
+:FinishedGoods a owl:Class ;
+    rdfs:label "成品" ;
+    rdfs:subClassOf :Product ;
+    rdfs:comment "已完成生产、可供销售的最终产品" .
+
+# ---- 仓储物流 ----
+:Warehouse a owl:Class ;
+    rdfs:label "仓库" ;
+    rdfs:comment "用于存储原材料、零部件或成品的仓储设施" .
+
+:Inventory a owl:Class ;
+    rdfs:label "库存记录" ;
+    rdfs:comment "特定产品在特定仓库中的库存记录" .
+
+:Shipment a owl:Class ;
+    rdfs:label "物流运输单" ;
+    rdfs:comment "单次物流运输的记录" .
+
+:LogisticsRoute a owl:Class ;
+    rdfs:label "物流路线" ;
+    rdfs:comment "预定义的物流运输路线" .
+
+# ---- 订单与合同 ----
+:Order a owl:Class ;
+    rdfs:label "订单" ;
+    rdfs:comment "供应链中的采购或销售订单" .
+
+:PurchaseOrder a owl:Class ;
+    rdfs:label "采购订单" ;
+    rdfs:subClassOf :Order ;
+    rdfs:comment "向供应商发起的采购订单" .
+
+:SalesOrder a owl:Class ;
+    rdfs:label "销售订单" ;
+    rdfs:subClassOf :Order ;
+    rdfs:comment "客户发起的销售订单" .
+
+:Contract a owl:Class ;
+    rdfs:label "合同" ;
+    rdfs:comment "供应链上下游之间签署的商业合同" .
+
+:Payment a owl:Class ;
+    rdfs:label "支付记录" ;
+    rdfs:comment "订单或合同相关的支付交易记录" .
+
+# ---- 质量与计划 ----
+:QualityCheck a owl:Class ;
+    rdfs:label "质量检查" ;
+    rdfs:comment "对产品/原材料进行的质量检查记录" .
+
+:ProductionPlan a owl:Class ;
+    rdfs:label "生产计划" ;
+    rdfs:comment "制造商的排产计划" .
+
+:SupplyChain a owl:Class ;
+    rdfs:label "供应链" ;
+    rdfs:comment "定义一条完整的上下游供应链关系" .
+
+# =============================================================
+# TBox — 对象属性 (Object Properties)
+# =============================================================
+
+# ---- 供应关系 ----
+:supplies a owl:ObjectProperty ;
+    rdfs:label "供应" ;
+    rdfs:comment "供应商向客户供应产品" ;
+    rdfs:domain :Supplier ;
+    rdfs:range :Product .
+
+:suppliesTo a owl:ObjectProperty ;
+    rdfs:label "供应给" ;
+    rdfs:comment "供应商与下游企业的供应关系" ;
+    rdfs:domain :Supplier ;
+    rdfs:range :Company .
+
+# ---- 制造关系 ----
+:manufactures a owl:ObjectProperty ;
+    rdfs:label "制造" ;
+    rdfs:comment "制造商生产产品" ;
+    rdfs:domain :Manufacturer ;
+    rdfs:range :Product .
+
+:usesMaterial a owl:ObjectProperty ;
+    rdfs:label "使用原材料" ;
+    rdfs:comment "产品生产过程中使用某种原材料" ;
+    rdfs:domain :Product ;
+    rdfs:range :RawMaterial .
+
+# ---- 库存关系 ----
+:stores a owl:ObjectProperty ;
+    rdfs:label "存储" ;
+    rdfs:comment "仓库存储某种产品的库存" ;
+    rdfs:domain :Warehouse ;
+    rdfs:range :Inventory .
+
+:holdsProduct a owl:ObjectProperty ;
+    rdfs:label "持有产品" ;
+    rdfs:comment "库存记录关联到具体产品" ;
+    rdfs:domain :Inventory ;
+    rdfs:range :Product .
+
+# ---- 订单关系 ----
+:places a owl:ObjectProperty ;
+    rdfs:label "下单" ;
+    rdfs:comment "客户/企业创建订单" ;
+    rdfs:domain :Organization ;
+    rdfs:range :Order .
+
+:containsProduct a owl:ObjectProperty ;
+    rdfs:label "包含产品" ;
+    rdfs:comment "订单中包含的产品项" ;
+    rdfs:domain :Order ;
+    rdfs:range :Product .
+
+:fulfilledBy a owl:ObjectProperty ;
+    rdfs:label "执行仓库" ;
+    rdfs:comment "由哪个仓库执行订单发货" ;
+    rdfs:domain :Order ;
+    rdfs:range :Warehouse .
+
+# ---- 物流关系 ----
+:delivers a owl:ObjectProperty ;
+    rdfs:label "配送" ;
+    rdfs:comment "物流公司执行运输单" ;
+    rdfs:domain :LogisticsProvider ;
+    rdfs:range :Shipment .
+
+:shipmentFor a owl:ObjectProperty ;
+    rdfs:label "关联订单" ;
+    rdfs:comment "运输单关联的订单" ;
+    rdfs:domain :Shipment ;
+    rdfs:range :Order .
+
+:followsRoute a owl:ObjectProperty ;
+    rdfs:label "走路线" ;
+    rdfs:comment "运输单使用的物流路线" ;
+    rdfs:domain :Shipment ;
+    rdfs:range :LogisticsRoute .
+
+# ---- 合同与支付 ----
+:signs a owl:ObjectProperty ;
+    rdfs:label "签署合同" ;
+    rdfs:comment "企业签署合同" ;
+    rdfs:domain :Company ;
+    rdfs:range :Contract .
+
+:contractFor a owl:ObjectProperty ;
+    rdfs:label "合同关联订单" ;
+    rdfs:comment "合同关联的订单" ;
+    rdfs:domain :Contract ;
+    rdfs:range :Order .
+
+:makesPayment a owl:ObjectProperty ;
+    rdfs:label "支付" ;
+    rdfs:comment "组织进行支付" ;
+    rdfs:domain :Organization ;
+    rdfs:range :Payment .
+
+:paymentFor a owl:ObjectProperty ;
+    rdfs:label "支付关联" ;
+    rdfs:comment "支付关联的订单或合同" ;
+    rdfs:domain :Payment ;
+    rdfs:range :Order .
+
+# ---- 质量与计划 ----
+:inspects a owl:ObjectProperty ;
+    rdfs:label "质检" ;
+    rdfs:comment "质量检查针对的产品" ;
+    rdfs:domain :QualityCheck ;
+    rdfs:range :Product .
+
+:scheduledFor a owl:ObjectProperty ;
+    rdfs:label "排产于" ;
+    rdfs:comment "生产计划针对的成品" ;
+    rdfs:domain :ProductionPlan ;
+    rdfs:range :FinishedGoods .
+
+:partOf a owl:ObjectProperty ;
+    rdfs:label "属于供应链" ;
+    rdfs:comment "公司属于某条供应链" ;
+    rdfs:domain :Company ;
+    rdfs:range :SupplyChain .
+
+# =============================================================
+# TBox — 数据属性 (Datatype Properties)
+# =============================================================
+
+:name a owl:DatatypeProperty ;
+    rdfs:label "名称" ;
+    rdfs:domain :Organization ;
+    rdfs:range xsd:string .
+
+:englishName a owl:DatatypeProperty ;
+    rdfs:label "英文名称" ;
+    rdfs:domain :Organization ;
+    rdfs:range xsd:string .
+
+:contactPhone a owl:DatatypeProperty ;
+    rdfs:label "联系电话" ;
+    rdfs:domain :Organization ;
+    rdfs:range xsd:string .
+
+:address a owl:DatatypeProperty ;
+    rdfs:label "地址" ;
+    rdfs:domain :Organization ;
+    rdfs:range xsd:string .
+
+:establishedDate a owl:DatatypeProperty ;
+    rdfs:label "成立日期" ;
+    rdfs:domain :Organization ;
+    rdfs:range xsd:date .
+
+:creditRating a owl:DatatypeProperty ;
+    rdfs:label "信用评级" ;
+    rdfs:domain :Company ;
+    rdfs:range xsd:string .
+
+:productName a owl:DatatypeProperty ;
+    rdfs:label "产品名称" ;
+    rdfs:domain :Product ;
+    rdfs:range xsd:string .
+
+:price a owl:DatatypeProperty ;
+    rdfs:label "单价(元)" ;
+    rdfs:domain :Product ;
+    rdfs:range xsd:decimal .
+
+:unit a owl:DatatypeProperty ;
+    rdfs:label "计量单位" ;
+    rdfs:domain :Product ;
+    rdfs:range xsd:string .
+
+:category a owl:DatatypeProperty ;
+    rdfs:label "产品类别" ;
+    rdfs:domain :Product ;
+    rdfs:range xsd:string .
+
+:specification a owl:DatatypeProperty ;
+    rdfs:label "规格型号" ;
+    rdfs:domain :Product ;
+    rdfs:range xsd:string .
+
+:orderDate a owl:DatatypeProperty ;
+    rdfs:label "订单日期" ;
+    rdfs:domain :Order ;
+    rdfs:range xsd:dateTime .
+
+:deliveryDate a owl:DatatypeProperty ;
+    rdfs:label "交付日期" ;
+    rdfs:domain :Order ;
+    rdfs:range xsd:dateTime .
+
+:orderStatus a owl:DatatypeProperty ;
+    rdfs:label "订单状态" ;
+    rdfs:domain :Order ;
+    rdfs:range xsd:string .
+
+:totalAmount a owl:DatatypeProperty ;
+    rdfs:label "总金额(元)" ;
+    rdfs:domain :Order ;
+    rdfs:range xsd:decimal .
+
+:quantity a owl:DatatypeProperty ;
+    rdfs:label "数量" ;
+    rdfs:range xsd:integer .
+
+:stockQuantity a owl:DatatypeProperty ;
+    rdfs:label "库存数量" ;
+    rdfs:domain :Inventory ;
+    rdfs:range xsd:integer .
+
+:safetyStock a owl:DatatypeProperty ;
+    rdfs:label "安全库存量" ;
+    rdfs:domain :Inventory ;
+    rdfs:range xsd:integer .
+
+:warehouseLocation a owl:DatatypeProperty ;
+    rdfs:label "仓库位置" ;
+    rdfs:domain :Warehouse ;
+    rdfs:range xsd:string .
+
+:warehouseArea a owl:DatatypeProperty ;
+    rdfs:label "仓库面积(m²)" ;
+    rdfs:domain :Warehouse ;
+    rdfs:range xsd:decimal .
+
+:paymentAmount a owl:DatatypeProperty ;
+    rdfs:label "支付金额(元)" ;
+    rdfs:domain :Payment ;
+    rdfs:range xsd:decimal .
+
+:paymentDate a owl:DatatypeProperty ;
+    rdfs:label "支付日期" ;
+    rdfs:domain :Payment ;
+    rdfs:range xsd:dateTime .
+
+:paymentMethod a owl:DatatypeProperty ;
+    rdfs:label "支付方式" ;
+    rdfs:domain :Payment ;
+    rdfs:range xsd:string .
+
+:checkResult a owl:DatatypeProperty ;
+    rdfs:label "质检结果" ;
+    rdfs:domain :QualityCheck ;
+    rdfs:range xsd:string .
+
+:checkDate a owl:DatatypeProperty ;
+    rdfs:label "质检日期" ;
+    rdfs:domain :QualityCheck ;
+    rdfs:range xsd:dateTime .
+
+:passRate a owl:DatatypeProperty ;
+    rdfs:label "合格率" ;
+    rdfs:domain :QualityCheck ;
+    rdfs:range xsd:decimal .
+
+:weight a owl:DatatypeProperty ;
+    rdfs:label "重量(kg)" ;
+    rdfs:range xsd:decimal .
+
+:volume a owl:DatatypeProperty ;
+    rdfs:label "体积(m³)" ;
+    rdfs:range xsd:decimal .
+
+:plannedStartDate a owl:DatatypeProperty ;
+    rdfs:label "计划开始日期" ;
+    rdfs:domain :ProductionPlan ;
+    rdfs:range xsd:dateTime .
+
+:plannedEndDate a owl:DatatypeProperty ;
+    rdfs:label "计划完成日期" ;
+    rdfs:domain :ProductionPlan ;
+    rdfs:range xsd:dateTime .
+
+:plannedQuantity a owl:DatatypeProperty ;
+    rdfs:label "计划产量" ;
+    rdfs:domain :ProductionPlan ;
+    rdfs:range xsd:integer .
+
+:contractAmount a owl:DatatypeProperty ;
+    rdfs:label "合同金额(元)" ;
+    rdfs:domain :Contract ;
+    rdfs:range xsd:decimal .
+
+:contractDate a owl:DatatypeProperty ;
+    rdfs:label "签约日期" ;
+    rdfs:domain :Contract ;
+    rdfs:range xsd:dateTime .
+
+:shipmentDate a owl:DatatypeProperty ;
+    rdfs:label "发运日期" ;
+    rdfs:domain :Shipment ;
+    rdfs:range xsd:dateTime .
+
+:shipmentStatus a owl:DatatypeProperty ;
+    rdfs:label "运输状态" ;
+    rdfs:domain :Shipment ;
+    rdfs:range xsd:string .
+
+:routeName a owl:DatatypeProperty ;
+    rdfs:label "路线名称" ;
+    rdfs:domain :LogisticsRoute ;
+    rdfs:range xsd:string .
+
+:origin a owl:DatatypeProperty ;
+    rdfs:label "起点" ;
+    rdfs:domain :LogisticsRoute ;
+    rdfs:range xsd:string .
+
+:destination a owl:DatatypeProperty ;
+    rdfs:label "终点" ;
+    rdfs:domain :LogisticsRoute ;
+    rdfs:range xsd:string .
+
+:transportMode a owl:DatatypeProperty ;
+    rdfs:label "运输方式" ;
+    rdfs:domain :LogisticsRoute ;
+    rdfs:range xsd:string .
+
+# =============================================================
+# ABox — 实例数据 (Individuals)
+# =============================================================
+
+# ---- 供应链 ----
+:SC001 a :SupplyChain ;
+    rdfs:label "消费电子供应链-华南" .
+
+:SC002 a :SupplyChain ;
+    rdfs:label "汽车零部件供应链-华东" .
+
+# =============================================================
+# 供应商 (Supplier) — 5个
+# =============================================================
+
+:SUP001 a :Supplier ;
+    rdfs:label "深圳华芯科技有限公司" ;
+    :name "深圳华芯科技有限公司" ;
+    :englishName "Shenzhen Huaxin Tech Co., Ltd." ;
+    :contactPhone "0755-26661234" ;
+    :address "广东省深圳市南山区科技园路88号" ;
+    :establishedDate "2010-05-18"^^xsd:date ;
+    :creditRating "AA" ;
+    :partOf :SC001 .
+
+:SUP002 a :Supplier ;
+    rdfs:label "东莞精密制造有限公司" ;
+    :name "东莞精密制造有限公司" ;
+    :englishName "Dongguan Precision Manufacturing Co., Ltd." ;
+    :contactPhone "0769-85552345" ;
+    :address "广东省东莞市长安镇工业大道168号" ;
+    :establishedDate "2008-03-22"^^xsd:date ;
+    :creditRating "A" ;
+    :partOf :SC001 .
+
+:SUP003 a :Supplier ;
+    rdfs:label "昆山华力材料有限公司" ;
+    :name "昆山华力材料有限公司" ;
+    :englishName "Kunshan Huali Materials Co., Ltd." ;
+    :contactPhone "0512-57894567" ;
+    :address "江苏省苏州市昆山开发区新竹路55号" ;
+    :establishedDate "2012-07-10"^^xsd:date ;
+    :creditRating "AA" ;
+    :partOf :SC002 .
+
+:SUP004 a :Supplier ;
+    rdfs:label "武汉钢铁新材料有限公司" ;
+    :name "武汉钢铁新材料有限公司" ;
+    :englishName "Wuhan Steel New Materials Co., Ltd." ;
+    :contactPhone "027-88885555" ;
+    :address "湖北省武汉市青山区冶金大道28号" ;
+    :establishedDate "2005-11-03"^^xsd:date ;
+    :creditRating "AAA" ;
+    :partOf :SC002 .
+
+:SUP005 a :Supplier ;
+    rdfs:label "广州华鹏电子有限公司" ;
+    :name "广州华鹏电子有限公司" ;
+    :englishName "Guangzhou Huapeng Electronics Co., Ltd." ;
+    :contactPhone "020-38215678" ;
+    :address "广东省广州市黄埔区科学城大道66号" ;
+    :establishedDate "2015-01-25"^^xsd:date ;
+    :creditRating "BBB" ;
+    :partOf :SC001 .
+
+# =============================================================
+# 制造商 (Manufacturer) — 3个
+# =============================================================
+
+:MFG001 a :Manufacturer ;
+    rdfs:label "华为技术有限公司" ;
+    :name "华为技术有限公司" ;
+    :englishName "Huawei Technologies Co., Ltd." ;
+    :contactPhone "0755-28780808" ;
+    :address "广东省深圳市龙岗区坂田华为基地" ;
+    :establishedDate "1987-09-15"^^xsd:date ;
+    :creditRating "AAA" ;
+    :partOf :SC001 .
+
+:MFG002 a :Manufacturer ;
+    rdfs:label "比亚迪股份有限公司" ;
+    :name "比亚迪股份有限公司" ;
+    :englishName "BYD Company Limited" ;
+    :contactPhone "0755-89888888" ;
+    :address "广东省深圳市坪山区比亚迪路3009号" ;
+    :establishedDate "1995-02-10"^^xsd:date ;
+    :creditRating "AAA" ;
+    :partOf :SC002 .
+
+:MFG003 a :Manufacturer ;
+    rdfs:label "美的集团股份有限公司" ;
+    :name "美的集团股份有限公司" ;
+    :englishName "Midea Group Co., Ltd." ;
+    :contactPhone "0757-26338888" ;
+    :address "广东省佛山市顺德区美的大道6号" ;
+    :establishedDate "1968-05-02"^^xsd:date ;
+    :creditRating "AAA" ;
+    :partOf :SC001 .
+
+# =============================================================
+# 分销商 (Distributor) — 3个
+# =============================================================
+
+:DIS001 a :Distributor ;
+    rdfs:label "京东企业采购平台" ;
+    :name "京东企业采购平台" ;
+    :englishName "JD Enterprise Procurement" ;
+    :contactPhone "010-89118888" ;
+    :address "北京市亦庄经济开发区科创十一街18号" ;
+    :establishedDate "2004-01-01"^^xsd:date ;
+    :creditRating "AAA" ;
+    :partOf :SC001 .
+
+:DIS002 a :Distributor ;
+    rdfs:label "神州数码控股有限公司" ;
+    :name "神州数码控股有限公司" ;
+    :englishName "Digital China Holdings Limited" ;
+    :contactPhone "010-82705555" ;
+    :address "北京市海淀区上地九街9号" ;
+    :establishedDate "2000-06-01"^^xsd:date ;
+    :creditRating "AA" ;
+    :partOf :SC001 .
+
+:DIS003 a :Distributor ;
+    rdfs:label "华东汽配分销中心" ;
+    :name "华东汽配分销中心" ;
+    :englishName "East China Auto Parts Distribution Center" ;
+    :contactPhone "021-63542190" ;
+    :address "上海市嘉定区安亭汽车城博园路999号" ;
+    :establishedDate "2010-08-18"^^xsd:date ;
+    :creditRating "A" ;
+    :partOf :SC002 .
+
+# =============================================================
+# 零售商 (Retailer) — 3个
+# =============================================================
+
+:RET001 a :Retailer ;
+    rdfs:label "苏宁易购" ;
+    :name "苏宁易购集团股份有限公司" ;
+    :englishName "Suning.com Co., Ltd." ;
+    :contactPhone "025-84418888" ;
+    :address "江苏省南京市玄武区苏宁大道1号" ;
+    :establishedDate "1990-12-26"^^xsd:date ;
+    :creditRating "AA" ;
+    :partOf :SC001 .
+
+:RET002 a :Retailer ;
+    rdfs:label "沃尔玛中国" ;
+    :name "沃尔玛（中国）投资有限公司" ;
+    :englishName "Walmart (China) Investment Co., Ltd." ;
+    :contactPhone "0755-21512288" ;
+    :address "广东省深圳市福田区农林路69号" ;
+    :establishedDate "1996-08-12"^^xsd:date ;
+    :creditRating "AAA" ;
+    :partOf :SC001 .
+
+:RET003 a :Retailer ;
+    rdfs:label "途虎养车" ;
+    :name "上海阑途信息技术有限公司" ;
+    :englishName "Tuhu Auto Maintenance" ;
+    :contactPhone "021-60831111" ;
+    :address "上海市闵行区申长路990弄虹桥汇T6" ;
+    :establishedDate "2011-10-10"^^xsd:date ;
+    :creditRating "BBB" ;
+    :partOf :SC002 .
+
+# =============================================================
+# 物流服务商 (LogisticsProvider) — 3个
+# =============================================================
+
+:LOG001 a :LogisticsProvider ;
+    rdfs:label "顺丰速运" ;
+    :name "顺丰速运（集团）有限公司" ;
+    :englishName "SF Express Co., Ltd." ;
+    :contactPhone "0755-36378000" ;
+    :address "广东省深圳市宝安区福永街道顺丰路" ;
+    :establishedDate "1993-03-26"^^xsd:date ;
+    :creditRating "AAA" ;
+    :partOf :SC001 .
+
+:LOG002 a :LogisticsProvider ;
+    rdfs:label "德邦物流" ;
+    :name "德邦物流股份有限公司" ;
+    :englishName "Deppon Logistics Co., Ltd." ;
+    :contactPhone "021-69767999" ;
+    :address "上海市青浦区华志路568号" ;
+    :establishedDate "1996-09-01"^^xsd:date ;
+    :creditRating "AA" ;
+    :partOf :SC001 .
+
+:LOG003 a :LogisticsProvider ;
+    rdfs:label "招商局物流集团" ;
+    :name "招商局物流集团有限公司" ;
+    :englishName "China Merchants Logistics Group" ;
+    :contactPhone "0755-26802888" ;
+    :address "广东省深圳市南山区前海路0101号" ;
+    :establishedDate "2000-06-28"^^xsd:date ;
+    :creditRating "AAA" ;
+    :partOf :SC002 .
+
+# =============================================================
+# 客户 (Customer) — 5个
+# =============================================================
+
+:CUS001 a :Customer ;
+    rdfs:label "中国移动通信集团" ;
+    :name "中国移动通信集团有限公司" ;
+    :englishName "China Mobile Communications Group" ;
+    :contactPhone "010-66006688" ;
+    :address "北京市西城区金融大街29号" .
+
+:CUS002 a :Customer ;
+    rdfs:label "上汽通用汽车有限公司" ;
+    :name "上汽通用汽车有限公司" ;
+    :englishName "SAIC General Motors Co., Ltd." ;
+    :contactPhone "021-28901000" ;
+    :address "上海市浦东新区金桥申江路1500号" .
+
+:CUS003 a :Customer ;
+    rdfs:label "万科企业股份有限公司" ;
+    :name "万科企业股份有限公司" ;
+    :englishName "China Vanke Co., Ltd." ;
+    :contactPhone "0755-25606666" ;
+    :address "广东省深圳市福田区梅林路63号万科大厦" .
+
+:CUS004 a :Customer ;
+    rdfs:label "海尔集团" ;
+    :name "海尔集团公司" ;
+    :englishName "Haier Group Corporation" ;
+    :contactPhone "0532-88938888" ;
+    :address "山东省青岛市崂山区海尔路1号" .
+
+:CUS005 a :Customer ;
+    rdfs:label "中国石化销售有限公司" ;
+    :name "中国石化销售有限公司" ;
+    :englishName "Sinopec Sales Co., Ltd." ;
+    :contactPhone "010-59960000" ;
+    :address "北京市朝阳区朝阳门北大街22号" .
+
+# =============================================================
+# 产品 — 原材料 (5个)
+# =============================================================
+
+:RM001 a :RawMaterial ;
+    rdfs:label "MLCC陶瓷电容-0402-10μF" ;
+    :productName "MLCC陶瓷电容 0402 10μF 16V" ;
+    :category "电子元器件" ;
+    :specification "0402/10μF/16V/X5R" ;
+    :price "0.008"^^xsd:decimal ;
+    :unit "颗" .
+
+:RM002 a :RawMaterial ;
+    rdfs:label "高强铝合金板6061-T6" ;
+    :productName "高强铝合金板 6061-T6 3mm" ;
+    :category "金属材料" ;
+    :specification "6061-T6/3mm×1500mm×3000mm" ;
+    :price "45.00"^^xsd:decimal ;
+    :unit "张" .
+
+:RM003 a :RawMaterial ;
+    rdfs:label "CPU芯片-ARM Cortex-A78" ;
+    :productName "ARM Cortex-A78 八核处理器芯片" ;
+    :category "电子元器件" ;
+    :specification "Cortex-A78/2.8GHz/5nm" ;
+    :price "256.00"^^xsd:decimal ;
+    :unit "片" .
+
+:RM004 a :RawMaterial ;
+    rdfs:label "车用钢板DC06冷轧" ;
+    :productName "车用深冲冷轧钢板 DC06 1.0mm" ;
+    :category "金属材料" ;
+    :specification "DC06/1.0mm×1250mm×2500mm" ;
+    :price "32.50"^^xsd:decimal ;
+    :unit "张" .
+
+:RM005 a :RawMaterial ;
+    rdfs:label "锂离子电芯18650" ;
+    :productName "18650锂离子电芯 3.7V 2600mAh" ;
+    :category "电池材料" ;
+    :specification "18650/3.7V/2600mAh" ;
+    :price "12.80"^^xsd:decimal ;
+    :unit "颗" .
+
+# ---- 供应关系 ----
+:SUP001 :supplies :RM001 .
+:SUP005 :supplies :RM001 .
+:SUP001 :supplies :RM003 .
+:SUP005 :supplies :RM003 .
+:SUP002 :supplies :RM002 .
+:SUP003 :supplies :RM004 .
+:SUP004 :supplies :RM004 .
+:SUP002 :supplies :RM005 .
+
+:SUP001 :suppliesTo :MFG001 .
+:SUP002 :suppliesTo :MFG001 .
+:SUP002 :suppliesTo :MFG002 .
+:SUP003 :suppliesTo :MFG002 .
+:SUP004 :suppliesTo :MFG002 .
+:SUP005 :suppliesTo :MFG001 .
+
+# =============================================================
+# 产品 — 零部件 (4个)
+# =============================================================
+
+:COM001 a :Component ;
+    rdfs:label "智能手机主板PCB-V3.2" ;
+    :productName "旗舰智能手机主板 PCB V3.2" ;
+    :category "电子组件" ;
+    :specification "8层HDI板/0.3mm BGA pitch" ;
+    :price "180.00"^^xsd:decimal ;
+    :unit "块" ;
+    :usesMaterial :RM001 ;
+    :usesMaterial :RM003 .
+
+:COM002 a :Component ;
+    rdfs:label "汽车底盘控制模块" ;
+    :productName "新能源汽车底盘域控制器" ;
+    :category "汽车零部件" ;
+    :specification "域控制器/12V/ISO26262 ASIL-D" ;
+    :price "3200.00"^^xsd:decimal ;
+    :unit "套" ;
+    :usesMaterial :RM004 .
+
+:COM003 a :Component ;
+    rdfs:label "电池管理系统BMS板" ;
+    :productName "电动汽车电池管理系统BMS主板" ;
+    :category "汽车零部件" ;
+    :specification "BMS/24S/主动均衡/0.1mV精度" ;
+    :price "1850.00"^^xsd:decimal ;
+    :unit "套" ;
+    :usesMaterial :RM005 .
+
+:COM004 a :Component ;
+    rdfs:label "空调变频控制器" ;
+    :productName "智能变频空调控制主板" ;
+    :category "电子组件" ;
+    :specification "变频/220V/800W/矢量控制" ;
+    :price "260.00"^^xsd:decimal ;
+    :unit "块" ;
+    :usesMaterial :RM001 .
+
+# ---- 制造关系 ----
+:MFG001 :manufactures :COM001 .
+:MFG001 :manufactures :COM004 .
+:MFG002 :manufactures :COM002 .
+:MFG002 :manufactures :COM003 .
+
+# =============================================================
+# 产品 — 成品 (5个)
+# =============================================================
+
+:FG001 a :FinishedGoods ;
+    rdfs:label "Mate 80 Pro智能手机" ;
+    :productName "Huawei Mate 80 Pro 5G智能手机" ;
+    :category "消费电子" ;
+    :specification "6.82英寸/麒麟9100/16GB+512GB/鸿蒙OS" ;
+    :price "7999.00"^^xsd:decimal ;
+    :unit "台" .
+
+:FG002 a :FinishedGoods ;
+    rdfs:label "BYD海豹07 EV纯电轿车" ;
+    :productName "比亚迪海豹07 EV 纯电动轿车" ;
+    :category "新能源汽车" ;
+    :specification "CTB底盘/刀片电池/800V超充/CLTC续航700km" ;
+    :price "219800.00"^^xsd:decimal ;
+    :unit "辆" .
+
+:FG003 a :FinishedGoods ;
+    rdfs:label "美的智能变频空调1.5匹" ;
+    :productName "Midea智能变频冷暖空调 KFR-35GW" ;
+    :category "家用电器" ;
+    :specification "1.5匹/变频/新一级能效/自清洁" ;
+    :price "3299.00"^^xsd:decimal ;
+    :unit "台" .
+
+:FG004 a :FinishedGoods ;
+    rdfs:label "BYD秦Plus DM-i混动轿车" ;
+    :productName "比亚迪秦Plus DM-i 插电混动轿车" ;
+    :category "新能源汽车" ;
+    :specification "DM-i超级混动/刀片电池/120km纯电续航" ;
+    :price "129800.00"^^xsd:decimal ;
+    :unit "辆" .
+
+:FG005 a :FinishedGoods ;
+    rdfs:label "华为MateBook X Pro笔记本" ;
+    :productName "Huawei MateBook X Pro 2026款" ;
+    :category "消费电子" ;
+    :specification "14.2英寸OLED/Ultra 9/32GB+1TB/华为分享" ;
+    :price "12999.00"^^xsd:decimal ;
+    :unit "台" .
+
+# ---- 成品制造关系 ----
+:MFG001 :manufactures :FG001 .
+:MFG002 :manufactures :FG002 .
+:MFG003 :manufactures :FG003 .
+:MFG002 :manufactures :FG004 .
+:MFG001 :manufactures :FG005 .
+
+# =============================================================
+# 仓库 (Warehouse) — 5个
+# =============================================================
+
+:WH001 a :Warehouse ;
+    rdfs:label "华为深圳坪山中心仓" ;
+    :warehouseLocation "广东省深圳市坪山区" ;
+    :warehouseArea "50000.0"^^xsd:decimal .
+
+:WH002 a :Warehouse ;
+    rdfs:label "比亚迪西安高新仓" ;
+    :warehouseLocation "陕西省西安市高新区" ;
+    :warehouseArea "85000.0"^^xsd:decimal .
+
+:WH003 a :Warehouse ;
+    rdfs:label "美的顺德物流中心" ;
+    :warehouseLocation "广东省佛山市顺德区" ;
+    :warehouseArea "62000.0"^^xsd:decimal .
+
+:WH004 a :Warehouse ;
+    rdfs:label "京东上海亚洲一号仓" ;
+    :warehouseLocation "上海市嘉定区" ;
+    :warehouseArea "120000.0"^^xsd:decimal .
+
+:WH005 a :Warehouse ;
+    rdfs:label "比亚迪常州整车库" ;
+    :warehouseLocation "江苏省常州市新北区" ;
+    :warehouseArea "48000.0"^^xsd:decimal .
+
+# =============================================================
+# 库存记录 (Inventory) — 10个
+# =============================================================
+
+:INV001 a :Inventory ;
+    rdfs:label "Mate80Pro-坪山仓库存" ;
+    :holdsProduct :FG001 ;
+    :stockQuantity "15000"^^xsd:integer ;
+    :safetyStock "3000"^^xsd:integer .
+:WH001 :stores :INV001 .
+
+:INV002 a :Inventory ;
+    rdfs:label "海豹07EV-西安仓库存" ;
+    :holdsProduct :FG002 ;
+    :stockQuantity "850"^^xsd:integer ;
+    :safetyStock "200"^^xsd:integer .
+:WH002 :stores :INV002 .
+
+:INV003 a :Inventory ;
+    rdfs:label "美的空调-顺德仓库存" ;
+    :holdsProduct :FG003 ;
+    :stockQuantity "23000"^^xsd:integer ;
+    :safetyStock "5000"^^xsd:integer .
+:WH003 :stores :INV003 .
+
+:INV004 a :Inventory ;
+    rdfs:label "MLCC电容-深圳仓库存" ;
+    :holdsProduct :RM001 ;
+    :stockQuantity "2500000"^^xsd:integer ;
+    :safetyStock "500000"^^xsd:integer .
+:WH001 :stores :INV004 .
+
+:INV005 a :Inventory ;
+    rdfs:label "铝合金板-西安仓库存" ;
+    :holdsProduct :RM002 ;
+    :stockQuantity "3200"^^xsd:integer ;
+    :safetyStock "800"^^xsd:integer .
+:WH002 :stores :INV005 .
+
+:INV006 a :Inventory ;
+    rdfs:label "PCB主板-坪山仓库存" ;
+    :holdsProduct :COM001 ;
+    :stockQuantity "4200"^^xsd:integer ;
+    :safetyStock "1000"^^xsd:integer .
+:WH001 :stores :INV006 .
+
+:INV007 a :Inventory ;
+    rdfs:label "底盘控制器-西安仓库存" ;
+    :holdsProduct :COM002 ;
+    :stockQuantity "680"^^xsd:integer ;
+    :safetyStock "150"^^xsd:integer .
+:WH002 :stores :INV007 .
+
+:INV008 a :Inventory ;
+    rdfs:label "BMS板-常州仓库存" ;
+    :holdsProduct :COM003 ;
+    :stockQuantity "920"^^xsd:integer ;
+    :safetyStock "200"^^xsd:integer .
+:WH005 :stores :INV008 .
+
+:INV009 a :Inventory ;
+    rdfs:label "秦Plus-常州仓库存" ;
+    :holdsProduct :FG004 ;
+    :stockQuantity "1200"^^xsd:integer ;
+    :safetyStock "300"^^xsd:integer .
+:WH005 :stores :INV009 .
+
+:INV010 a :Inventory ;
+    rdfs:label "MateBook X Pro-上海仓库存" ;
+    :holdsProduct :FG005 ;
+    :stockQuantity "6800"^^xsd:integer ;
+    :safetyStock "1500"^^xsd:integer .
+:WH004 :stores :INV010 .
+
+# =============================================================
+# 订单 (Orders) — 采购订单 + 销售订单 共10个
+# =============================================================
+
+# 采购订单
+:PO001 a :PurchaseOrder ;
+    rdfs:label "PO-2026-001 MLCC电容采购" ;
+    :orderDate "2026-06-01T09:30:00"^^xsd:dateTime ;
+    :deliveryDate "2026-06-15T17:00:00"^^xsd:dateTime ;
+    :orderStatus "已完成" ;
+    :totalAmount "160000.00"^^xsd:decimal ;
+    :quantity "20000000"^^xsd:integer ;
+    :containsProduct :RM001 ;
+    :fulfilledBy :WH001 .
+:MFG001 :places :PO001 .
+:SUP001 :places :PO001 .
+
+:PO002 a :PurchaseOrder ;
+    rdfs:label "PO-2026-002 车用钢板采购" ;
+    :orderDate "2026-06-05T10:00:00"^^xsd:dateTime ;
+    :deliveryDate "2026-06-20T17:00:00"^^xsd:dateTime ;
+    :orderStatus "已完成" ;
+    :totalAmount "650000.00"^^xsd:decimal ;
+    :quantity "20000"^^xsd:integer ;
+    :containsProduct :RM004 ;
+    :fulfilledBy :WH002 .
+:MFG002 :places :PO002 .
+:SUP004 :places :PO002 .
+
+:PO003 a :PurchaseOrder ;
+    rdfs:label "PO-2026-003 锂电芯采购" ;
+    :orderDate "2026-06-10T08:45:00"^^xsd:dateTime ;
+    :deliveryDate "2026-06-25T17:00:00"^^xsd:dateTime ;
+    :orderStatus "运输中" ;
+    :totalAmount "384000.00"^^xsd:decimal ;
+    :quantity "30000"^^xsd:integer ;
+    :containsProduct :RM005 ;
+    :fulfilledBy :WH005 .
+:MFG002 :places :PO003 .
+:SUP002 :places :PO003 .
+
+:PO004 a :PurchaseOrder ;
+    rdfs:label "PO-2026-004 CPU芯片采购" ;
+    :orderDate "2026-07-01T14:00:00"^^xsd:dateTime ;
+    :deliveryDate "2026-07-20T17:00:00"^^xsd:dateTime ;
+    :orderStatus "待发货" ;
+    :totalAmount "2560000.00"^^xsd:decimal ;
+    :quantity "10000"^^xsd:integer ;
+    :containsProduct :RM003 ;
+    :fulfilledBy :WH001 .
+:MFG001 :places :PO004 .
+:SUP001 :places :PO004 .
+
+:PO005 a :PurchaseOrder ;
+    rdfs:label "PO-2026-005 铝合金板采购" ;
+    :orderDate "2026-07-03T09:15:00"^^xsd:dateTime ;
+    :deliveryDate "2026-07-18T17:00:00"^^xsd:dateTime ;
+    :orderStatus "待发货" ;
+    :totalAmount "225000.00"^^xsd:decimal ;
+    :quantity "5000"^^xsd:integer ;
+    :containsProduct :RM002 ;
+    :fulfilledBy :WH002 .
+:MFG002 :places :PO005 .
+:SUP002 :places :PO005 .
+
+# 销售订单
+:SO001 a :SalesOrder ;
+    rdfs:label "SO-2026-001 移动采购Mate80Pro" ;
+    :orderDate "2026-06-15T11:00:00"^^xsd:dateTime ;
+    :deliveryDate "2026-06-30T17:00:00"^^xsd:dateTime ;
+    :orderStatus "已完成" ;
+    :totalAmount "39995000.00"^^xsd:decimal ;
+    :quantity "5000"^^xsd:integer ;
+    :containsProduct :FG001 ;
+    :fulfilledBy :WH001 .
+:CUS001 :places :SO001 .
+
+:SO002 a :SalesOrder ;
+    rdfs:label "SO-2026-002 上汽采购海豹07EV" ;
+    :orderDate "2026-06-20T14:00:00"^^xsd:dateTime ;
+    :deliveryDate "2026-07-10T17:00:00"^^xsd:dateTime ;
+    :orderStatus "运输中" ;
+    :totalAmount "43960000.00"^^xsd:decimal ;
+    :quantity "200"^^xsd:integer ;
+    :containsProduct :FG002 ;
+    :fulfilledBy :WH005 .
+:CUS002 :places :SO002 .
+
+:SO003 a :SalesOrder ;
+    rdfs:label "SO-2026-003 万科采购美的空调" ;
+    :orderDate "2026-07-02T10:30:00"^^xsd:dateTime ;
+    :deliveryDate "2026-07-15T17:00:00"^^xsd:dateTime ;
+    :orderStatus "备货中" ;
+    :totalAmount "3299000.00"^^xsd:decimal ;
+    :quantity "1000"^^xsd:integer ;
+    :containsProduct :FG003 ;
+    :fulfilledBy :WH003 .
+:CUS003 :places :SO003 .
+
+:SO004 a :SalesOrder ;
+    rdfs:label "SO-2026-004 海尔采购秦Plus DM-i" ;
+    :orderDate "2026-07-05T08:00:00"^^xsd:dateTime ;
+    :deliveryDate "2026-07-25T17:00:00"^^xsd:dateTime ;
+    :orderStatus "待发货" ;
+    :totalAmount "25960000.00"^^xsd:decimal ;
+    :quantity "200"^^xsd:integer ;
+    :containsProduct :FG004 ;
+    :fulfilledBy :WH005 .
+:CUS004 :places :SO004 .
+
+:SO005 a :SalesOrder ;
+    rdfs:label "SO-2026-005 中石化采购MateBook" ;
+    :orderDate "2026-07-05T16:00:00"^^xsd:dateTime ;
+    :deliveryDate "2026-07-20T17:00:00"^^xsd:dateTime ;
+    :orderStatus "待发货" ;
+    :totalAmount "3899700.00"^^xsd:decimal ;
+    :quantity "300"^^xsd:integer ;
+    :containsProduct :FG005 ;
+    :fulfilledBy :WH004 .
+:CUS005 :places :SO005 .
+
+# =============================================================
+# 合同 (Contract) — 5个
+# =============================================================
+
+:CON001 a :Contract ;
+    rdfs:label "华为-华芯CPU供应框架协议" ;
+    :contractDate "2026-01-15T10:00:00"^^xsd:dateTime ;
+    :contractAmount "50000000.00"^^xsd:decimal ;
+    :contractFor :PO004 .
+:MFG001 :signs :CON001 .
+:SUP001 :signs :CON001 .
+
+:CON002 a :Contract ;
+    rdfs:label "比亚迪-武钢材料年度采购合同" ;
+    :contractDate "2026-02-20T14:30:00"^^xsd:dateTime ;
+    :contractAmount "120000000.00"^^xsd:decimal ;
+    :contractFor :PO002 .
+:MFG002 :signs :CON002 .
+:SUP004 :signs :CON002 .
+
+:CON003 a :Contract ;
+    rdfs:label "中国移动-华为终端采购合同" ;
+    :contractDate "2026-03-01T09:00:00"^^xsd:dateTime ;
+    :contractAmount "200000000.00"^^xsd:decimal ;
+    :contractFor :SO001 .
+:CUS001 :signs :CON003 .
+:MFG001 :signs :CON003 .
+
+:CON004 a :Contract ;
+    rdfs:label "上汽通用-比亚迪整车供应协议" ;
+    :contractDate "2026-04-10T11:00:00"^^xsd:dateTime ;
+    :contractAmount "500000000.00"^^xsd:decimal ;
+    :contractFor :SO002 .
+:CUS002 :signs :CON004 .
+:MFG002 :signs :CON004 .
+
+:CON005 a :Contract ;
+    rdfs:label "京东-美的渠道分销合同" ;
+    :contractDate "2026-05-05T15:00:00"^^xsd:dateTime ;
+    :contractAmount "80000000.00"^^xsd:decimal .
+:DIS001 :signs :CON005 .
+:MFG003 :signs :CON005 .
+
+# =============================================================
+# 支付记录 (Payment) — 8个
+# =============================================================
+
+:PAY001 a :Payment ;
+    rdfs:label "华为支付华芯-PO001" ;
+    :paymentDate "2026-06-20T09:00:00"^^xsd:dateTime ;
+    :paymentAmount "160000.00"^^xsd:decimal ;
+    :paymentMethod "银行转账" ;
+    :paymentFor :PO001 .
+:MFG001 :makesPayment :PAY001 .
+
+:PAY002 a :Payment ;
+    rdfs:label "比亚迪支付武钢-PO002" ;
+    :paymentDate "2026-06-25T10:00:00"^^xsd:dateTime ;
+    :paymentAmount "650000.00"^^xsd:decimal ;
+    :paymentMethod "银行承兑汇票" ;
+    :paymentFor :PO002 .
+:MFG002 :makesPayment :PAY002 .
+
+:PAY003 a :Payment ;
+    rdfs:label "移动支付华为-SO001进度款" ;
+    :paymentDate "2026-06-25T14:00:00"^^xsd:dateTime ;
+    :paymentAmount "15000000.00"^^xsd:decimal ;
+    :paymentMethod "银行转账" ;
+    :paymentFor :SO001 .
+:CUS001 :makesPayment :PAY003 .
+
+:PAY004 a :Payment ;
+    rdfs:label "移动支付华为-SO001尾款" ;
+    :paymentDate "2026-07-05T09:30:00"^^xsd:dateTime ;
+    :paymentAmount "24995000.00"^^xsd:decimal ;
+    :paymentMethod "银行转账" ;
+    :paymentFor :SO001 .
+:CUS001 :makesPayment :PAY004 .
+
+:PAY005 a :Payment ;
+    rdfs:label "上汽支付比亚迪-SO002订金" ;
+    :paymentDate "2026-06-28T11:00:00"^^xsd:dateTime ;
+    :paymentAmount "13188000.00"^^xsd:decimal ;
+    :paymentMethod "银行转账" ;
+    :paymentFor :SO002 .
+:CUS002 :makesPayment :PAY005 .
+
+:PAY006 a :Payment ;
+    rdfs:label "比亚迪支付华力-PO003" ;
+    :paymentDate "2026-07-08T08:45:00"^^xsd:dateTime ;
+    :paymentAmount "192000.00"^^xsd:decimal ;
+    :paymentMethod "银行转账" ;
+    :paymentFor :PO003 .
+:MFG002 :makesPayment :PAY006 .
+
+:PAY007 a :Payment ;
+    rdfs:label "万科支付美的-SO003订金" ;
+    :paymentDate "2026-07-07T15:30:00"^^xsd:dateTime ;
+    :paymentAmount "989700.00"^^xsd:decimal ;
+    :paymentMethod "银行转账" ;
+    :paymentFor :SO003 .
+:CUS003 :makesPayment :PAY007 .
+
+:PAY008 a :Payment ;
+    rdfs:label "京东支付美的-分销首款" ;
+    :paymentDate "2026-06-15T10:00:00"^^xsd:dateTime ;
+    :paymentAmount "20000000.00"^^xsd:decimal ;
+    :paymentMethod "银行转账" ;
+    :paymentFor :CON005 .
+:DIS001 :makesPayment :PAY008 .
+
+# =============================================================
+# 物流运输单 (Shipment) — 6个
+# =============================================================
+
+:SH001 a :Shipment ;
+    rdfs:label "SHP-001 Mate80Pro发往移动" ;
+    :shipmentDate "2026-06-28T08:00:00"^^xsd:dateTime ;
+    :shipmentStatus "已签收" ;
+    :weight "1500.0"^^xsd:decimal ;
+    :volume "12.5"^^xsd:decimal ;
+    :shipmentFor :SO001 ;
+    :followsRoute :ROUTE001 .
+:LOG001 :delivers :SH001 .
+
+:SH002 a :Shipment ;
+    rdfs:label "SHP-002 海豹07EV发往上汽" ;
+    :shipmentDate "2026-07-05T09:00:00"^^xsd:dateTime ;
+    :shipmentStatus "运输中" ;
+    :weight "400000.0"^^xsd:decimal ;
+    :volume "1200.0"^^xsd:decimal ;
+    :shipmentFor :SO002 ;
+    :followsRoute :ROUTE002 .
+:LOG003 :delivers :SH002 .
+
+:SH003 a :Shipment ;
+    rdfs:label "SHP-003 MLCC电容运往坪山仓" ;
+    :shipmentDate "2026-06-12T10:00:00"^^xsd:dateTime ;
+    :shipmentStatus "已签收" ;
+    :weight "500.0"^^xsd:decimal ;
+    :volume "3.0"^^xsd:decimal ;
+    :shipmentFor :PO001 ;
+    :followsRoute :ROUTE003 .
+:LOG001 :delivers :SH003 .
+
+:SH004 a :Shipment ;
+    rdfs:label "SHP-004 车用钢板运往西安仓" ;
+    :shipmentDate "2026-06-18T07:00:00"^^xsd:dateTime ;
+    :shipmentStatus "已签收" ;
+    :weight "160000.0"^^xsd:decimal ;
+    :volume "280.0"^^xsd:decimal ;
+    :shipmentFor :PO002 ;
+    :followsRoute :ROUTE004 .
+:LOG002 :delivers :SH004 .
+
+:SH005 a :Shipment ;
+    rdfs:label "SHP-005 锂电芯运往常州仓" ;
+    :shipmentDate "2026-07-06T14:00:00"^^xsd:dateTime ;
+    :shipmentStatus "运输中" ;
+    :weight "2400.0"^^xsd:decimal ;
+    :volume "8.0"^^xsd:decimal ;
+    :shipmentFor :PO003 ;
+    :followsRoute :ROUTE005 .
+:LOG001 :delivers :SH005 .
+
+:SH006 a :Shipment ;
+    rdfs:label "SHP-006 美的空调发往万科" ;
+    :shipmentDate "2026-07-12T08:00:00"^^xsd:dateTime ;
+    :shipmentStatus "待发运" ;
+    :weight "45000.0"^^xsd:decimal ;
+    :volume "220.0"^^xsd:decimal ;
+    :shipmentFor :SO003 ;
+    :followsRoute :ROUTE006 .
+:LOG002 :delivers :SH006 .
+
+# =============================================================
+# 物流路线 (LogisticsRoute) — 6个
+# =============================================================
+
+:ROUTE001 a :LogisticsRoute ;
+    rdfs:label "深圳-北京干线" ;
+    :routeName "深京干线-SZPJ001" ;
+    :origin "广东省深圳市" ;
+    :destination "北京市" ;
+    :transportMode "航空货运" .
+
+:ROUTE002 a :LogisticsRoute ;
+    rdfs:label "常州-上海直运" ;
+    :routeName "常沪直运-CZSH002" ;
+    :origin "江苏省常州市" ;
+    :destination "上海市" ;
+    :transportMode "公路运输" .
+
+:ROUTE003 a :LogisticsRoute ;
+    rdfs:label "深圳同城配送" ;
+    :routeName "深同城-SZTC003" ;
+    :origin "广东省深圳市南山区" ;
+    :destination "广东省深圳市坪山区" ;
+    :transportMode "公路运输" .
+
+:ROUTE004 a :LogisticsRoute ;
+    rdfs:label "武汉-西安铁路专线" ;
+    :routeName "武西铁路-WHXA004" ;
+    :origin "湖北省武汉市" ;
+    :destination "陕西省西安市" ;
+    :transportMode "铁路运输" .
+
+:ROUTE005 a :LogisticsRoute ;
+    rdfs:label "东莞-常州公路快运" ;
+    :routeName "莞常快运-DGCZ005" ;
+    :origin "广东省东莞市" ;
+    :destination "江苏省常州市" ;
+    :transportMode "公路运输" .
+
+:ROUTE006 a :LogisticsRoute ;
+    rdfs:label "佛山-深圳公路专线" ;
+    :routeName "佛深专线-FSSZ006" ;
+    :origin "广东省佛山市" ;
+    :destination "广东省深圳市" ;
+    :transportMode "公路运输" .
+
+# =============================================================
+# 质量检查 (QualityCheck) — 5个
+# =============================================================
+
+:QC001 a :QualityCheck ;
+    rdfs:label "QC-001 Mate80Pro整机质检" ;
+    :checkDate "2026-06-25T09:00:00"^^xsd:dateTime ;
+    :checkResult "合格" ;
+    :passRate "0.998"^^xsd:decimal ;
+    :inspects :FG001 .
+
+:QC002 a :QualityCheck ;
+    rdfs:label "QC-002 MLCC来料检验" ;
+    :checkDate "2026-06-14T10:30:00"^^xsd:dateTime ;
+    :checkResult "合格" ;
+    :passRate "0.9995"^^xsd:decimal ;
+    :inspects :RM001 .
+
+:QC003 a :QualityCheck ;
+    rdfs:label "QC-003 海豹07EV整车质检" ;
+    :checkDate "2026-07-03T14:00:00"^^xsd:dateTime ;
+    :checkResult "合格" ;
+    :passRate "0.985"^^xsd:decimal ;
+    :inspects :FG002 .
+
+:QC004 a :QualityCheck ;
+    rdfs:label "QC-004 车用钢板来料检验" ;
+    :checkDate "2026-06-19T11:00:00"^^xsd:dateTime ;
+    :checkResult "合格" ;
+    :passRate "0.992"^^xsd:decimal ;
+    :inspects :RM004 .
+
+:QC005 a :QualityCheck ;
+    rdfs:label "QC-005 秦Plus DM-i整车质检" ;
+    :checkDate "2026-07-06T16:00:00"^^xsd:dateTime ;
+    :checkResult "待复检-电池包" ;
+    :passRate "0.972"^^xsd:decimal ;
+    :inspects :FG004 .
+
+# =============================================================
+# 生产计划 (ProductionPlan) — 4个
+# =============================================================
+
+:PP001 a :ProductionPlan ;
+    rdfs:label "PP-001 Mate80Pro 7月生产计划" ;
+    :plannedStartDate "2026-07-01T08:00:00"^^xsd:dateTime ;
+    :plannedEndDate "2026-07-31T20:00:00"^^xsd:dateTime ;
+    :plannedQuantity "20000"^^xsd:integer ;
+    :scheduledFor :FG001 .
+
+:PP002 a :ProductionPlan ;
+    rdfs:label "PP-002 海豹07EV 7月生产计划" ;
+    :plannedStartDate "2026-07-01T08:00:00"^^xsd:dateTime ;
+    :plannedEndDate "2026-07-31T20:00:00"^^xsd:dateTime ;
+    :plannedQuantity "5000"^^xsd:integer ;
+    :scheduledFor :FG002 .
+
+:PP003 a :ProductionPlan ;
+    rdfs:label "PP-003 美的空调 7月生产计划" ;
+    :plannedStartDate "2026-07-01T08:00:00"^^xsd:dateTime ;
+    :plannedEndDate "2026-07-31T20:00:00"^^xsd:dateTime ;
+    :plannedQuantity "50000"^^xsd:integer ;
+    :scheduledFor :FG003 .
+
+:PP004 a :ProductionPlan ;
+    rdfs:label "PP-004 MateBook X Pro 7月生产计划" ;
+    :plannedStartDate "2026-07-01T08:00:00"^^xsd:dateTime ;
+    :plannedEndDate "2026-07-31T20:00:00"^^xsd:dateTime ;
+    :plannedQuantity "15000"^^xsd:integer ;
+    :scheduledFor :FG005 .
+
+# =============================================================
+# SWRL 规则 (Business Rules)
+# =============================================================
+
+# 规则1：库存预警 — 当库存数量低于安全库存时，标记为低库存告警
+:Rule001 a swrl:Imp ;
+    rdfs:label "库存预警规则" ;
+    rdfs:comment "当某产品的库存数量低于安全库存量时，标记该库存为低库存告警状态" ;
+    swrl:body [ a swrl:AtomList ;
+        rdf:first [ a swrl:ClassAtom ;
+            swrl:classPredicate :Inventory ;
+            swrl:argument1 [ a swrl:Variable ; rdfs:label "inv"^^xsd:string ] ] ;
+        rdf:rest [ a swrl:AtomList ;
+            rdf:first [ a swrl:DatavaluedPropertyAtom ;
+                swrl:propertyPredicate :stockQuantity ;
+                swrl:argument1 [ a swrl:Variable ; rdfs:label "inv"^^xsd:string ] ;
+                swrl:argument2 [ a swrl:Variable ; rdfs:label "stock"^^xsd:string ] ] ;
+            rdf:rest [ a swrl:AtomList ;
+                rdf:first [ a swrl:DatavaluedPropertyAtom ;
+                    swrl:propertyPredicate :safetyStock ;
+                    swrl:argument1 [ a swrl:Variable ; rdfs:label "inv"^^xsd:string ] ;
+                    swrl:argument2 [ a swrl:Variable ; rdfs:label "safe"^^xsd:string ] ] ;
+                rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:BuiltinAtom ;
+                        swrl:builtin swrlb:lessThanOrEqual ;
+                        swrl:arguments ( [ a swrl:Variable ; rdfs:label "stock"^^xsd:string ]
+                                        [ a swrl:Variable ; rdfs:label "safe"^^xsd:string ] ) ] ;
+                    rdf:rest rdf:nil ] ] ] ] ;
+    swrl:head [ a swrl:AtomList ;
+        rdf:first [ a swrl:DatavaluedPropertyAtom ;
+            swrl:propertyPredicate :orderStatus ;
+            swrl:argument1 [ a swrl:Variable ; rdfs:label "inv"^^xsd:string ] ;
+            swrl:argument2 "低库存告警"^^xsd:string ] ;
+        rdf:rest rdf:nil ] .
+
+# 规则2：高风险供应商识别
+:Rule002 a swrl:Imp ;
+    rdfs:label "高风险供应商识别规则" ;
+    rdfs:comment "信用评级为BBB及以下的供应商标记为高风险" ;
+    swrl:body [ a swrl:AtomList ;
+        rdf:first [ a swrl:ClassAtom ;
+            swrl:classPredicate :Supplier ;
+            swrl:argument1 [ a swrl:Variable ; rdfs:label "s"^^xsd:string ] ] ;
+        rdf:rest [ a swrl:AtomList ;
+            rdf:first [ a swrl:DatavaluedPropertyAtom ;
+                swrl:propertyPredicate :creditRating ;
+                swrl:argument1 [ a swrl:Variable ; rdfs:label "s"^^xsd:string ] ;
+                swrl:argument2 [ a swrl:Variable ; rdfs:label "rating"^^xsd:string ] ] ;
+            rdf:rest [ a swrl:AtomList ;
+                rdf:first [ a swrl:BuiltinAtom ;
+                    swrl:builtin swrlb:contains ;
+                    swrl:arguments ( [ a swrl:Variable ; rdfs:label "rating"^^xsd:string ]
+                                    "BBB"^^xsd:string ) ] ;
+                rdf:rest rdf:nil ] ] ] ;
+    swrl:head [ a swrl:AtomList ;
+        rdf:first [ a swrl:DatavaluedPropertyAtom ;
+            swrl:propertyPredicate :creditRating ;
+            swrl:argument1 [ a swrl:Variable ; rdfs:label "s"^^xsd:string ] ;
+            swrl:argument2 "⚠高风险"^^xsd:string ] ;
+        rdf:rest rdf:nil ] .
+
+# 规则3：订单延迟告警
+:Rule003 a swrl:Imp ;
+    rdfs:label "订单延迟告警规则" ;
+    rdfs:comment "超过承诺交付日期且状态不是已完成的订单标记为延迟" ;
+    swrl:body [ a swrl:AtomList ;
+        rdf:first [ a swrl:ClassAtom ;
+            swrl:classPredicate :Order ;
+            swrl:argument1 [ a swrl:Variable ; rdfs:label "order"^^xsd:string ] ] ;
+        rdf:rest [ a swrl:AtomList ;
+            rdf:first [ a swrl:DatavaluedPropertyAtom ;
+                swrl:propertyPredicate :deliveryDate ;
+                swrl:argument1 [ a swrl:Variable ; rdfs:label "order"^^xsd:string ] ;
+                swrl:argument2 [ a swrl:Variable ; rdfs:label "dueDate"^^xsd:string ] ] ;
+            rdf:rest [ a swrl:AtomList ;
+                rdf:first [ a swrl:DatavaluedPropertyAtom ;
+                    swrl:propertyPredicate :orderStatus ;
+                    swrl:argument1 [ a swrl:Variable ; rdfs:label "order"^^xsd:string ] ;
+                    swrl:argument2 [ a swrl:Variable ; rdfs:label "curStatus"^^xsd:string ] ] ;
+                rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:BuiltinAtom ;
+                        swrl:builtin swrlb:dateLessThan ;
+                        swrl:arguments ( [ a swrl:Variable ; rdfs:label "dueDate"^^xsd:string ]
+                                        [ a swrl:BuiltinAtom ; swrl:builtin "2026-07-08T00:00:00"^^xsd:dateTime ] ) ] ;
+                    rdf:rest [ a swrl:AtomList ;
+                        rdf:first [ a swrl:BuiltinAtom ;
+                            swrl:builtin swrlb:notEqual ;
+                            swrl:arguments ( [ a swrl:Variable ; rdfs:label "curStatus"^^xsd:string ]
+                                            "已完成"^^xsd:string ) ] ;
+                        rdf:rest rdf:nil ] ] ] ] ] ;
+    swrl:head [ a swrl:AtomList ;
+        rdf:first [ a swrl:DatavaluedPropertyAtom ;
+            swrl:propertyPredicate :orderStatus ;
+            swrl:argument1 [ a swrl:Variable ; rdfs:label "order"^^xsd:string ] ;
+            swrl:argument2 "⚠已延迟"^^xsd:string ] ;
+        rdf:rest rdf:nil ] .
+
+# =============================================================
+# 统计摘要
+# =============================================================
+# 总实例数：70+
+# 类：20个 (Organization, Company, Supplier, Manufacturer, Distributor, Retailer,
+#          LogisticsProvider, Customer, Product, RawMaterial, Component, FinishedGoods,
+#          Warehouse, Inventory, Shipment, LogisticsRoute, Order, PurchaseOrder,
+#          SalesOrder, Contract, Payment, QualityCheck, ProductionPlan, SupplyChain)
+# 对象属性：16个
+# 数据属性：30个
+# 实例：5供应商 + 3制造商 + 3分销商 + 3零售商 + 3物流商 + 5客户
+#      + 5原材料 + 4零部件 + 5成品 + 5仓库 + 10库存记录
+#      + 5采购订单 + 5销售订单 + 5合同 + 8支付记录
+#      + 6物流运输单 + 6物流路线 + 5质检 + 4生产计划 + 2供应链
+#      ≈ 75个实例
+# SWRL规则：3个

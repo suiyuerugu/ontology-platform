@@ -65,6 +65,10 @@ RUN if [ "$INSTALL_HERMES" = "true" ]; then \
 RUN groupadd -r ontomind && useradd -r -g ontomind -m -d /home/ontomind ontomind && \
     mkdir -p /home/ontomind/.hermes && chown -R ontomind:ontomind /home/ontomind
 
+# Fix Hermes agent permissions: make root-owned directories readable by ontomind user
+# Hermes is installed in editable mode at /root/.hermes/hermes-agent/
+RUN if [ -d /root/.hermes ]; then chmod 755 /root/ && chmod -R 755 /root/.hermes/ ; fi
+
 # Copy ontomind-kb skill into Hermes skills directory
 # This skill enables Hermes to access OntoMind knowledge base via MCP
 COPY --chown=ontomind:ontomind docs/hermes-skill/ontomind-kb/ /home/ontomind/.local/share/hermes/skills/ontomind-kb/
